@@ -87,90 +87,95 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
         /// <returns></returns>
         public static (XElement, Dictionary<string, AutomationElement>) DeepCreateUIElementXMLCore(this IUIElementDescendantsSearchXPathProperties command, AutomationElement targetElement, Func<bool> timeFunc, Engine.AutomationEngineInstance engine)
         {
-            var siblingFunc = command.GetMaxSiblingsFunc(engine);
-            var depthFunc = command.GetMaxDepthFunc(engine);
+            var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
+            var maxDepth = command.ExpandValueOrUserVariableAsMaxDepth(engine);
 
-            var rootXML = UIElementInspector.CreateXmlElement(targetElement);
+            return UIElementInspector.DeepCreateUIElementXMLCore(targetElement, timeFunc, maxSiblings, maxDepth);
 
-            var hashDic = new Dictionary<string, AutomationElement>()
-            {
-                { rootXML.GetHashCode().ToString(), targetElement }
-            };
+            //var siblingFunc = command.GetMaxSiblingsFunc(engine);
+            //var depthFunc = command.GetMaxDepthFunc(engine);
 
-            var walker = TreeWalker.RawViewWalker;
-            DeepCreateUIElementXML_DepthFirst(rootXML, targetElement, hashDic, walker, 1, siblingFunc, depthFunc, timeFunc);
+            //var rootXML = UIElementInspector.CreateXmlElement(targetElement);
 
-            // DBG
-            //Console.WriteLine("!!XML Tree");
-            //foreach(var item in hashDic)
+            //var hashDic = new Dictionary<string, AutomationElement>()
             //{
-            //    var k = item.Key;
-            //    var v = item.Value;
-            //    Console.WriteLine($"{k} {v.Current.Name} {v.Current.GetHashCode()}");
-            //}
+            //    { rootXML.GetHashCode().ToString(), targetElement }
+            //};
 
-            return (rootXML, hashDic);
+            //var walker = TreeWalker.RawViewWalker;
+            //UIElementInspector.DeepCreateUIElementXML_DepthFirst(rootXML, targetElement, hashDic, walker, 1, siblingFunc, depthFunc, timeFunc);
+
+            //// DBG
+            ////Console.WriteLine("!!XML Tree");
+            ////foreach(var item in hashDic)
+            ////{
+            ////    var k = item.Key;
+            ////    var v = item.Value;
+            ////    Console.WriteLine($"{k} {v.Current.Name} {v.Current.GetHashCode()}");
+            ////}
+
+            //return (rootXML, hashDic);
         }
 
-        /// <summary>
-        /// deep create UIElement XML depth first
-        /// </summary>
-        /// <param name="parentXMLNode"></param>
-        /// <param name="rootElement"></param>
-        /// <param name="elemsDic"></param>
-        /// <param name="walker"></param>
-        /// <param name="depth"></param>
-        /// <param name="siblingFunc">when Func returns true, max siblings</param>
-        /// <param name="depthFunc">when Func returns true, max depth</param>
-        /// <param name="timeFunc">when Func returns true, time out</param>
-        private static void DeepCreateUIElementXML_DepthFirst(XElement parentXMLNode, AutomationElement rootElement, Dictionary<string, AutomationElement> elemsDic, 
-                                TreeWalker walker, int depth, Func<int, bool> siblingFunc, Func<int, bool> depthFunc, Func<bool> timeFunc)
-        {
-            var targetElement = walker.GetFirstChild(rootElement);
-            int sibCnt = 0;
-            while (targetElement != null)
-            {
-                // check hash dup
-                string hash = targetElement.GetHashCode().ToString();
-                if (elemsDic.ContainsKey(hash))
-                {
-                    int i = 1;
-                    while (elemsDic.ContainsKey($"{hash}-{i}"))
-                    {
-                        i++;
-                    }
-                    hash += $"-{i}";
-                }
+        ///// <summary>
+        ///// deep create UIElement XML depth first
+        ///// </summary>
+        ///// <param name="parentXMLNode"></param>
+        ///// <param name="rootElement"></param>
+        ///// <param name="elemsDic"></param>
+        ///// <param name="walker"></param>
+        ///// <param name="depth"></param>
+        ///// <param name="siblingFunc">when Func returns true, max siblings</param>
+        ///// <param name="depthFunc">when Func returns true, max depth</param>
+        ///// <param name="timeFunc">when Func returns true, time out</param>
+        //private static void DeepCreateUIElementXML_DepthFirst(XElement parentXMLNode, AutomationElement rootElement, Dictionary<string, AutomationElement> elemsDic, 
+        //                        TreeWalker walker, int depth, Func<int, bool> siblingFunc, Func<int, bool> depthFunc, Func<bool> timeFunc)
+        //{
+        //    var targetElement = walker.GetFirstChild(rootElement);
+        //    int sibCnt = 0;
+        //    while (targetElement != null)
+        //    {
+        //        // check hash dup
+        //        string hash = targetElement.GetHashCode().ToString();
+        //        if (elemsDic.ContainsKey(hash))
+        //        {
+        //            int i = 1;
+        //            while (elemsDic.ContainsKey($"{hash}-{i}"))
+        //            {
+        //                i++;
+        //            }
+        //            hash += $"-{i}";
+        //        }
 
-                var childNode = UIElementInspector.CreateXmlElement(targetElement, hash);
-                parentXMLNode.Add(childNode);
-                elemsDic.Add(hash, targetElement);
+        //        var childNode = UIElementInspector.CreateXmlElement(targetElement, hash);
+        //        parentXMLNode.Add(childNode);
+        //        elemsDic.Add(hash, targetElement);
 
-                sibCnt++;
-                if (siblingFunc(sibCnt) || timeFunc())
-                {
-                    return;
-                }
+        //        sibCnt++;
+        //        if (siblingFunc(sibCnt) || timeFunc())
+        //        {
+        //            return;
+        //        }
 
-                if (walker.GetFirstChild(targetElement) != null)
-                {
-                    depth++;
-                    if (depthFunc(depth))
-                    {
-                        return;
-                    }
-                    else
-                    {
-                        DeepCreateUIElementXML_DepthFirst(childNode, targetElement, elemsDic, walker, depth, siblingFunc, depthFunc, timeFunc);
-                    }
-                }
-                if (timeFunc())
-                {
-                    return;
-                }
+        //        if (walker.GetFirstChild(targetElement) != null)
+        //        {
+        //            depth++;
+        //            if (depthFunc(depth))
+        //            {
+        //                return;
+        //            }
+        //            else
+        //            {
+        //                DeepCreateUIElementXML_DepthFirst(childNode, targetElement, elemsDic, walker, depth, siblingFunc, depthFunc, timeFunc);
+        //            }
+        //        }
+        //        if (timeFunc())
+        //        {
+        //            return;
+        //        }
 
-                targetElement = walker.GetNextSibling(targetElement);
-            }
-        }
+        //        targetElement = walker.GetNextSibling(targetElement);
+        //    }
+        //}
     }
 }

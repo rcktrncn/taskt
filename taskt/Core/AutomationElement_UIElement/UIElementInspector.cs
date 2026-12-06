@@ -8,6 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Forms;
 using System.Xml.Linq;
 using System.Xml.XPath;
+using taskt.Core.Automation.Commands.UIAutomationGroup;
 using taskt.Core.Native.Windows;
 
 namespace taskt.Core.AutomationElement_UIElement
@@ -471,6 +472,59 @@ namespace taskt.Core.AutomationElement_UIElement
 
                 targetElement = walker.GetNextSibling(targetElement);
             }
+        }
+
+        /// <summary>
+        /// create children xml
+        /// </summary>
+        /// <param name="command"></param>
+        /// <param name="rootElement"></param>
+        /// <param name="maxSiblings"></param>
+        /// <param name="waitFunc">when Func returns true, time out</param>
+        /// <param name="engine"></param>
+        /// <returns></returns>
+        public static (XElement, Dictionary<string, AutomationElement>) CreateChildrenXMLCore(AutomationElement rootElement, int maxSiblings, Func<bool> waitFunc)
+        {
+            var siblingFunc = GetMaxSiblingsFunc(maxSiblings);
+
+            var parentXMLNode = CreateXmlElement(rootElement);
+            var elemsDic = new Dictionary<string, AutomationElement>()
+            {
+                { parentXMLNode.GetHashCode().ToString(), rootElement }
+            };
+
+            var walker = TreeWalker.RawViewWalker;
+
+            var targetElement = walker.GetFirstChild(rootElement);
+            int sibCnt = 0;
+            while (targetElement != null)
+            {
+                // check hash dup
+                string hash = targetElement.GetHashCode().ToString();
+                if (elemsDic.ContainsKey(hash))
+                {
+                    int i = 1;
+                    while (elemsDic.ContainsKey($"{hash}-{i}"))
+                    {
+                        i++;
+                    }
+                    hash += $"-{i}";
+                }
+
+                var childNode = CreateXmlElement(targetElement, hash);
+                parentXMLNode.Add(childNode);
+                elemsDic.Add(hash, targetElement);
+
+                sibCnt++;
+                if (siblingFunc(sibCnt) || waitFunc())
+                {
+                    break;
+                }
+
+                targetElement = walker.GetNextSibling(targetElement);
+            }
+
+            return (parentXMLNode, elemsDic);
         }
 
         /// <summary>
