@@ -125,45 +125,49 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
         /// <returns></returns>
         public static (XElement, Dictionary<string, AutomationElement>) CreateChildrenXMLCore(this IUIElementChildrenSearchXPathProperties command, AutomationElement rootElement, Func<bool> waitFunc, Engine.AutomationEngineInstance engine)
         {
-            var parentXMLNode = UIElementInspector.CreateXmlElement(rootElement);
-            var elemsDic = new Dictionary<string, AutomationElement>()
-            {
-                { parentXMLNode.GetHashCode().ToString(), rootElement }
-            };
+            var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
 
-            var siblingFunc = command.GetMaxSiblingsFunc(engine);
-            var walker = TreeWalker.RawViewWalker;
+            return UIElementInspector.CreateChildrenXMLCore(rootElement, maxSiblings, waitFunc);
+            
+            //var parentXMLNode = UIElementInspector.CreateXmlElement(rootElement);
+            //var elemsDic = new Dictionary<string, AutomationElement>()
+            //{
+            //    { parentXMLNode.GetHashCode().ToString(), rootElement }
+            //};
 
-            var targetElement = walker.GetFirstChild(rootElement);
-            int sibCnt = 0;
-            while (targetElement != null)
-            {
-                // check hash dup
-                string hash = targetElement.GetHashCode().ToString();
-                if (elemsDic.ContainsKey(hash))
-                {
-                    int i = 1;
-                    while (elemsDic.ContainsKey($"{hash}-{i}"))
-                    {
-                        i++;
-                    }
-                    hash += $"-{i}";
-                }
+            //var siblingFunc = command.GetMaxSiblingsFunc(engine);
+            //var walker = TreeWalker.RawViewWalker;
 
-                var childNode = UIElementInspector.CreateXmlElement(targetElement, hash);
-                parentXMLNode.Add(childNode);
-                elemsDic.Add(hash, targetElement);
+            //var targetElement = walker.GetFirstChild(rootElement);
+            //int sibCnt = 0;
+            //while (targetElement != null)
+            //{
+            //    // check hash dup
+            //    string hash = targetElement.GetHashCode().ToString();
+            //    if (elemsDic.ContainsKey(hash))
+            //    {
+            //        int i = 1;
+            //        while (elemsDic.ContainsKey($"{hash}-{i}"))
+            //        {
+            //            i++;
+            //        }
+            //        hash += $"-{i}";
+            //    }
 
-                sibCnt++;
-                if (siblingFunc(sibCnt) || waitFunc())
-                {
-                    break;
-                }
+            //    var childNode = UIElementInspector.CreateXmlElement(targetElement, hash);
+            //    parentXMLNode.Add(childNode);
+            //    elemsDic.Add(hash, targetElement);
 
-                targetElement = walker.GetNextSibling(targetElement);
-            }
+            //    sibCnt++;
+            //    if (siblingFunc(sibCnt) || waitFunc())
+            //    {
+            //        break;
+            //    }
 
-            return (parentXMLNode, elemsDic);
+            //    targetElement = walker.GetNextSibling(targetElement);
+            //}
+
+            //return (parentXMLNode, elemsDic);
         }
     }
 }

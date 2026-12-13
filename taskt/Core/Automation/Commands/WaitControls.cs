@@ -69,6 +69,10 @@ namespace taskt.Core.Automation.Commands
                     {
                         throw new Exception($"{targetName} was not found in time!");
                     }
+                    else if (engine.IsCancellationPending)
+                    {
+                        break;
+                    }
                     else
                     {
                         // put thread to sleep before iterating

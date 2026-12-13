@@ -1,6 +1,8 @@
-﻿using System;
+﻿using Org.BouncyCastle.Crypto.Engines;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 using taskt.Core.Automation.Attributes.PropertyAttributes;
@@ -259,7 +261,7 @@ Similarly, The <b>Cancel</b> button should call <b>chrome.webview.hostObjects.fm
                 if (whenCancel == "show dialog again")
                 {
                     bool isAgain = true;
-                    do
+                    while (isAgain)
                     {
                         using (var fm = new UI.Forms.ScriptEngine.Supplemental.frmHTMLDisplayForm(htmlInput, title))
                         {
@@ -269,8 +271,23 @@ Similarly, The <b>Cancel</b> button should call <b>chrome.webview.hostObjects.fm
                                 SetOrAddVariableValueProcess(fm.VariablesList);
                                 isAgain = false;
                             }
+                            else
+                            {
+                                // not selected
+                                // wait 1 sec for Click Cancel, Task.Delay is not works. why ?
+                                for (int i = 0; i < 10; i++)
+                                {
+                                    Thread.Sleep(100);
+                                    Application.DoEvents();
+                                }
+
+                                if (engine.IsCancellationPending)
+                                {
+                                    isAgain = false;
+                                }
+                            }
                         }
-                    } while (isAgain);
+                    }
                     this.StoreDialogResultInUserVariable("OK", engine);
                 }
                 else

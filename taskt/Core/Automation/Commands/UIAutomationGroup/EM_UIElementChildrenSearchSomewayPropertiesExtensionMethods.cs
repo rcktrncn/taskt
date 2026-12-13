@@ -31,24 +31,24 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
             return command.ToScriptCommand().ExpandValueOrUserVariableAsInteger(nameof(command.v_MaxSiblings), engine);
         }
 
-        /// <summary>
-        /// get check max siblings function
-        /// </summary>
-        /// <param name="command"></param>
-        /// <param name="engine"></param>
-        /// <returns>When Func returns true, max siblings</returns>
-        public static Func<int, bool> GetMaxSiblingsFunc(this IUIElementChildrenSearchSomewayProperties command, Engine.AutomationEngineInstance engine)
-        {
-            var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
-            if (maxSiblings == 0)
-            {
-                return new Func<int, bool>((n) => false);
-            }
-            else
-            {
-                return new Func<int, bool>((n) => (n > maxSiblings));
-            }
-        }
+        ///// <summary>
+        ///// get check max siblings function
+        ///// </summary>
+        ///// <param name="command"></param>
+        ///// <param name="engine"></param>
+        ///// <returns>When Func returns true, max siblings</returns>
+        //public static Func<int, bool> GetMaxSiblingsFunc(this IUIElementChildrenSearchSomewayProperties command, Engine.AutomationEngineInstance engine)
+        //{
+        //    var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
+        //    if (maxSiblings == 0)
+        //    {
+        //        return new Func<int, bool>((n) => false);
+        //    }
+        //    else
+        //    {
+        //        return new Func<int, bool>((n) => (n > maxSiblings));
+        //    }
+        //}
 
         /// <summary>
         /// search someway any-one UIElement Action core

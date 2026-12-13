@@ -4,6 +4,7 @@ using System.Data;
 using System.Linq;
 using System.Windows.Automation;
 using System.Windows.Forms;
+using taskt.Core.AutomationElement_UIElement;
 
 namespace taskt.Core.Automation.Commands.UIAutomationGroup
 {
@@ -251,8 +252,13 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
 
             var waitTime = command.ExpandValueOrUserVariableAsWaitTimeForUIElement(engine);
 
-            var maxSiblingsFunc = command.GetMaxSiblingsFunc(engine);
-            var maxUIElementsFunc = command.GetMaxNumberUIElementsFunc(engine);
+            var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
+            //var maxSiblingsFunc = command.GetMaxSiblingsFunc(engine);
+            var maxSiblingsFunc = UIElementInspector.GetMaxSiblingsFunc(maxSiblings);
+
+            var maxElements = command.ExpandValueOrUserVariableAsMaxNumberUIElements(engine);
+            //var maxUIElementsFunc = command.GetMaxNumberUIElementsFunc(engine);
+            var maxUIElementsFunc = UIElementInspector.GetMaxNumberUIElementsFunc(maxElements);
 
             var ret = WaitControls.WaitProcess(waitTime, "Children UIElement", new Func<Func<bool>, (bool, object)>((timeOutFunc) =>
             {
@@ -304,24 +310,24 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
             return command.ToScriptCommand().ExpandValueOrUserVariableAsInteger(nameof(command.v_MaxNumberUIElements), engine);
         }
 
-        /// <summary>
-        /// get check max number of UIElements function
-        /// </summary>
-        /// <param name="command"></param>
-        /// <param name="engine"></param>
-        /// <returns>When Func returns true, max UIElements</returns>
-        public static Func<List<AutomationElement>, bool> GetMaxNumberUIElementsFunc(this IUIElementChildrenSearchParametersProperties command, Engine.AutomationEngineInstance engine)
-        {
-            var maxElements = command.ExpandValueOrUserVariableAsMaxNumberUIElements(engine);
-            if (maxElements == 0)
-            {
-                return new Func<List<AutomationElement>, bool>((e) => false);
-            }
-            else
-            {
-                return new Func<List<AutomationElement>, bool>((e) => (e.Count >= maxElements));
-            }
-        }
+        ///// <summary>
+        ///// get check max number of UIElements function
+        ///// </summary>
+        ///// <param name="command"></param>
+        ///// <param name="engine"></param>
+        ///// <returns>When Func returns true, max UIElements</returns>
+        //public static Func<List<AutomationElement>, bool> GetMaxNumberUIElementsFunc(this IUIElementChildrenSearchParametersProperties command, Engine.AutomationEngineInstance engine)
+        //{
+        //    var maxElements = command.ExpandValueOrUserVariableAsMaxNumberUIElements(engine);
+        //    if (maxElements == 0)
+        //    {
+        //        return new Func<List<AutomationElement>, bool>((e) => false);
+        //    }
+        //    else
+        //    {
+        //        return new Func<List<AutomationElement>, bool>((e) => (e.Count >= maxElements));
+        //    }
+        //}
 
         /// <summary>
         /// get UIElement siblings node search Funcs
