@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Automation;
+using taskt.Core.AutomationElement_UIElement;
 
 namespace taskt.Core.Automation.Commands.UIAutomationGroup
 {
@@ -16,7 +17,10 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
         public static List<AutomationElement> DeepSearchUIElements(this IUIElementDescendantsSearchParametersProperties command, AutomationElement rootElement, Engine.AutomationEngineInstance engine)
         {
             var foundFunc = new Func<List<AutomationElement>, bool>(elems => (elems.Count > 0));
-            var maxElementsFunc = command.GetMaxNumberUIElementsFunc(engine);
+
+            var maxElements = command.ExpandValueOrUserVariableAsMaxNumberUIElements(engine);
+            //var maxElementsFunc = command.GetMaxNumberUIElementsFunc(engine);
+            var maxElementsFunc = UIElementInspector.GetMaxNumberUIElementsFunc(maxElements);
 
             return DeepSearchUIElementsCore(command, rootElement, foundFunc, maxElementsFunc, engine);
         }
@@ -36,8 +40,14 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
         {
             var conditions = command.CreateSearchCondition(engine);
             (var firstChildFunc, var nextChildFunc) = command.GetSiblingNodeFunc(engine);
-            var maxSiblingsFunc = command.GetMaxSiblingsFunc(engine);
-            var maxDepthFunc = command.GetMaxDepthFunc(engine);
+
+            var maxSiblings = command.ExpandValueOrUserVariableAsMaxSiblings(engine);
+            //var maxSiblingsFunc = command.GetMaxSiblingsFunc(engine);
+            var maxSiblingsFunc = UIElementInspector.GetMaxSiblingsFunc(maxSiblings);
+
+            var maxDepth = command.ExpandValueOrUserVariableAsMaxDepth(engine);
+            //var maxDepthFunc = command.GetMaxDepthFunc(engine);
+            var maxDepthFunc = UIElementInspector.GetMaxDepthFunc(maxDepth);
 
             var waitTime = command.ExpandValueOrUserVariableAsWaitTimeForUIElement(engine);
 

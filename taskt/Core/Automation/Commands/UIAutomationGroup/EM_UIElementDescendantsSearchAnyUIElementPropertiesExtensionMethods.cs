@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Automation;
+using taskt.Core.AutomationElement_UIElement;
 
 namespace taskt.Core.Automation.Commands.UIAutomationGroup
 {
@@ -37,9 +38,11 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
                     }
                     break;
             }
-            
+
             // max uielements
-            var maxFunc = command.GetMaxNumberUIElementsFunc(engine);
+            var maxElements = command.ExpandValueOrUserVariableAsMaxNumberUIElements(engine);
+            //var maxElementsFunc = command.GetMaxNumberUIElementsFunc(engine);
+            var maxElementsFunc = UIElementInspector.GetMaxNumberUIElementsFunc(maxElements);
 
 
             Func<List<AutomationElement>, bool> foundFunc;
@@ -57,7 +60,7 @@ namespace taskt.Core.Automation.Commands.UIAutomationGroup
                     return (elems.Count > 0);
                 });
             }
-            return (foundFunc, maxFunc);
+            return (foundFunc, maxElementsFunc);
         }
 
         /// <summary>

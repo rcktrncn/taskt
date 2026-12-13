@@ -386,6 +386,24 @@ namespace taskt.Core.AutomationElement_UIElement
         }
 
         /// <summary>
+        /// get check max number of UIElements function
+        /// </summary>
+        /// <param name="command"></param>
+        /// <param name="engine"></param>
+        /// <returns>When Func returns true, max UIElements</returns>
+        public static Func<List<AutomationElement>, bool> GetMaxNumberUIElementsFunc(int maxElements)
+        {
+            if (maxElements == 0)
+            {
+                return new Func<List<AutomationElement>, bool>((e) => false);
+            }
+            else
+            {
+                return new Func<List<AutomationElement>, bool>((e) => (e.Count >= maxElements));
+            }
+        }
+
+        /// <summary>
         /// deep create UIElement XML
         /// </summary>
         /// <param name="command"></param>
