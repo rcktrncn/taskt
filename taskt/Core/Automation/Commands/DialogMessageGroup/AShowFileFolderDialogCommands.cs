@@ -1,5 +1,6 @@
 ﻿using Microsoft.WindowsAPICodePack.Dialogs;
 using System;
+using System.Threading;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 using taskt.Core.Automation.Attributes.PropertyAttributes;
@@ -116,6 +117,21 @@ namespace taskt.Core.Automation.Commands
                             GetPathFunc().StoreInUserVariable(engine, v_Result);
                             isAgain = false;
                         }
+                        else
+                        {
+                            // not selected
+                            // wait 1 sec for Click Cancel, Task.Delay is not works. why ?
+                            for (int i = 0; i < 10; i++)
+                            {
+                                Thread.Sleep(100);
+                                Application.DoEvents();
+                            }
+
+                            if (engine.IsCancellationPending)
+                            {
+                                isAgain = false;
+                            }
+                        }
                     }
                     //StoreDialogResultValue("OK");
                     this.StoreDialogResultInUserVariable("OK", engine);
@@ -137,7 +153,7 @@ namespace taskt.Core.Automation.Commands
                                 throw new Exception($"Error. {dialogTypeName} is Clicked Cancel button.");
 
                             case "set empty":
-                                "".StoreInUserVariable(engine, v_Result);
+                                string.Empty.StoreInUserVariable(engine, v_Result);
                                 break;
                             case "ignore":
                                 // nothing to do

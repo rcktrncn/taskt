@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 using taskt.Core.Automation.Attributes.PropertyAttributes;
@@ -181,7 +182,7 @@ namespace taskt.Core.Automation.Commands
                     if (whenCancel == "show dialog again")
                     {
                         bool isAgain = true;
-                        do
+                        while (isAgain)
                         {
                             //if (fm.ShowDialog() == DialogResult.OK)
                             //{
@@ -194,7 +195,22 @@ namespace taskt.Core.Automation.Commands
                                 isAgain = false;
                                 SetVariableValues(fm.GetSpecifiedValues());
                             }
-                        } while (isAgain);
+                            else
+                            {
+                                // not selected
+                                // wait 1 sec for Click Cancel, Task.Delay is not works. why ?
+                                for (int i = 0; i < 10; i++)
+                                {
+                                    Thread.Sleep(100);
+                                    Application.DoEvents();
+                                }
+
+                                if (engine.IsCancellationPending)
+                                {
+                                    isAgain = false;
+                                }
+                            }
+                        }
                         this.StoreDialogResultInUserVariable(fm.DialogResultText, engine);
                     }
                     else
